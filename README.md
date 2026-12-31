@@ -1,9 +1,9 @@
-# Debian 13 installer with CIS Level 2 Server hardening
+# Debian 13 server installer, CIS Level 2, Linux 7.3
 
 Builds a bootable ISO from the official Debian 13.8 netinst image. The installer sets up
 Debian to the CIS Debian Linux 13 Benchmark v1.1.0, Level 2 - Server, which includes
-everything in Level 1. The disc holds every package it needs, so installation works without a
-network. The installed system runs Debian 13's own kernel, Linux 6.12.
+everything in Level 1. It installs the Linux 7.3 kernel from trixie-backports. The disc holds
+every package it needs, so installation works without a network.
 
 Read "What Level 2 changes" below before you install. Level 2 is meant for servers where
 security matters more than convenience, and a server that runs out of audit log space shuts
@@ -11,8 +11,21 @@ itself down.
 
 ## Get the ISO
 
-The ISO is about 800 MB, over GitHub's file size limit, so it is not in this repository. Build
-it as described under "Build". It needs a DVD or USB stick; it does not fit on a 700 MB CD.
+Download the ISO and its `.sha256` file from the
+[latest release](https://github.com/richardjenniss/Debian_Server_Trixie_Kernel7.3_CIS_L2/releases/latest),
+or build it yourself with the steps under "Build". Check the download before you use it. The
+result must match the `.sha256` file.
+
+Windows (Command Prompt):
+
+    certutil -hashfile debian-13.8.0-amd64-cis-l2-server-backports-kernel.iso SHA256
+
+Linux:
+
+    sha256sum -c debian-13.8.0-amd64-cis-l2-server-backports-kernel.iso.sha256
+
+The ISO is for amd64 and about 800 MB, so it needs a DVD or USB stick; it does not fit on a
+700 MB CD.
 
 ## Install
 
@@ -39,6 +52,25 @@ password change. The name "admin" is reserved by Debian.
 - To apply the settings again later, for example after a big upgrade: `sudo cis-harden`.
 - If the server had no internet access during installation, run
   `sudo apt update && sudo apt full-upgrade` once it does.
+
+## Backports kernel
+
+The kernel does not come from the stable release of Debian 13:
+
+- It installs `linux-image-amd64` and `linux-headers-amd64` from trixie-backports, version
+  7.3.8 when this was written. A build takes the newest version available there at that time.
+  Debian's own 6.12 kernel is not installed. The headers bring Debian's C compiler packages
+  with them.
+- It adds `/etc/apt/sources.list.d/debian-backports.sources`, with `https` because the
+  benchmark requires it (1.2.1.11). `apt upgrade` then keeps the kernel current from
+  backports. Other packages stay on stable unless you ask for a newer one with
+  `sudo apt install -t trixie-backports NAME`.
+- The installer itself still runs on 6.12, so very new hardware that needs Linux 7 may not be
+  seen during installation.
+
+Backports are maintained separately from Debian's stable security updates, so kernel fixes may
+arrive on a different schedule. Update regularly, and see https://backports.debian.org for the
+support terms.
 
 ## If lvm2-monitor.service shows as failed
 
@@ -95,10 +127,10 @@ On Debian or Ubuntu (amd64), no root needed for the build itself:
 
     sudo apt install xorriso curl gpg gpgv apt-utils jigdo-file \
         debian-archive-keyring debian-keyring
-    ./build.sh
+    ./build.sh                       # Linux 7.3 from trixie-backports
+    KERNEL=stable ./build.sh         # Debian 13's own Linux 6.12
 
-The result is `out/debian-13.8.0-amd64-cis-l2-server.iso`, with its SHA-256 beside it. The
-script checks Debian's signature on the original image.
+The result is in `out/`, with its SHA-256 beside it. The script checks Debian's signature on the original image.
 
 The build files are shared with the Level 1 installer, so they also contain its settings.
 `config.env` selects Level 2 here.
@@ -106,9 +138,9 @@ The build files are shared with the Level 1 installer, so they also contain its 
 | File | Purpose |
 | --- | --- |
 | `config.env` | Debian version, level, kernel, file name, extra packages |
-| `packages.txt`, `packages-level2.txt`, `packages-backports.txt` | Packages the hardening needs. The last one is only used with `KERNEL=backports` |
+| `packages.txt`, `packages-level2.txt`, `packages-backports.txt` | Packages the hardening needs |
 | `files/preseed.cfg` | Installer answers and disk layout |
-| `files/debian-backports.sources` | The backports package source, only used with `KERNEL=backports` |
+| `files/debian-backports.sources` | The backports package source |
 | `files/cis/harden.sh` | The CIS settings, with control numbers |
 
 Language is US English, US keyboard, and the clock is UTC. Change these in
