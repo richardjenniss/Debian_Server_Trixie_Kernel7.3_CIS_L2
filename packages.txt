@@ -1,0 +1,14 @@
+openssh-server
+sudo
+apparmor
+apparmor-utils
+ufw
+aide
+aide-common
+libpam-pwquality
+cracklib-runtime
+chrony
+rsyslog
+logrotate
+cron
+ca-certificates

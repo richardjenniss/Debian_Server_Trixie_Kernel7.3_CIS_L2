@@ -1,0 +1,4 @@
+# Added when KERNEL=backports, taken from trixie-backports
+linux-image-amd64
+linux-headers-amd64
+initramfs-tools

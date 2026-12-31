@@ -1,0 +1,5 @@
+# Added when CIS_LEVEL=2
+auditd
+audispd-plugins
+rsyslog-gnutls
+acl
