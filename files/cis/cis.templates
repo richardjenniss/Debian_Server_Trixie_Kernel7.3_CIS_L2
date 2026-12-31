@@ -1,0 +1,25 @@
+Template: cis/grub-password
+Type: password
+Description: Boot loader (GRUB) password:
+ CIS control 1.4.1 requires a password to edit boot entries or open the
+ GRUB command line. Normal start-up does not ask for it.
+ .
+ The GRUB user name is "root". Use at least 14 characters and store the
+ password safely.
+
+Template: cis/grub-password-again
+Type: password
+Description: Re-enter the boot loader password to verify:
+
+Template: cis/grub-password-bad
+Type: error
+Description: Boot loader password not accepted
+ The two entries did not match, or the password was shorter than 14
+ characters. Please try again.
+
+Template: cis/disk
+Type: select
+Choices: ${CHOICES}
+Description: Disk to install on:
+ Everything on the disk you choose will be erased. You are asked to confirm
+ once more before anything is written.
